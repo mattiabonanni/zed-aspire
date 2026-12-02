@@ -2,6 +2,56 @@
 
 Debug .NET Aspire apps in Zed. One F5 runs the AppHost and debugs every project it starts, with breakpoints in startup code working. The Aspire dashboard opens in your browser, already logged in. Stopping the session stops the projects, the AppHost and Aspire's containers.
 
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph zed["Zed"]
+        ext["Aspire extension<br/>(Rust, WASM)"]
+        panel["Debug panel<br/>Aspire session +<br/>one child per project"]
+    end
+
+    helper["AspireDebugHelper<br/>(debug adapter, C#)"]
+    apphost["AppHost"]
+    dcp["Aspire orchestrator<br/>(DCP)"]
+    containers[("Containers<br/>SQL, Redis, RabbitMQ…")]
+    ncdbg["netcoredbg<br/>(one per project)"]
+    project["Your project<br/>under the debugger"]
+
+    ext -->|"downloads and starts"| helper
+    panel <-->|"Debug Adapter Protocol (TCP)"| helper
+    helper -->|"builds and starts,<br/>with DEBUG_SESSION_* set"| apphost
+    apphost --> dcp
+    dcp -->|"runs as usual"| containers
+    dcp -->|"IDE execution protocol:<br/>launch project X"| helper
+    helper -->|"relays each child session"| ncdbg
+    ncdbg -->|"launches"| project
+```
+
+### Why there is a helper (the debug adapter)
+
+When an IDE debugs an Aspire app, Aspire doesn't start your projects itself. Its orchestrator (DCP) asks the IDE to launch each one over Aspire's *IDE execution* protocol (HTTP and a WebSocket), so the IDE can start it under its debugger from the first line. Containers and other resources keep running the normal way. Visual Studio, VS Code and Rider all work like this.
+
+Zed doesn't speak that protocol, and a Zed extension can't either: it runs sandboxed as WebAssembly and can't listen on a port. So the extension only downloads and starts a small native program, the helper, which Zed sees as a debug adapter. The helper sits between three parties:
+
+- **To Zed** it is the debug adapter for the "Aspire" session. For each project it asks Zed to open a child session (the DAP `startDebugging` request), which connects back to the same helper.
+- **To Aspire** it is the "IDE": it serves the endpoint DCP calls to launch, stop and report on projects.
+- **To netcoredbg** it is the client: it starts one netcoredbg per project and relays that child session's messages, swapping in the real launch arguments Aspire asked for (assembly, environment, arguments, working folder).
+
+Attaching a debugger to processes that `aspire run` already started would need no helper, but it can't catch startup code and has to be done by hand for every project.
+
+### What happens on F5
+
+1. The extension starts the helper on a free port and Zed connects to it.
+2. The helper finds the AppHost, builds it, and starts it with `DEBUG_SESSION_*` variables pointing at its own endpoint.
+3. DCP starts the containers and, for each project, asks the helper to launch it.
+4. The helper asks Zed to open a child session; netcoredbg launches the project, so breakpoints in startup code hit.
+5. When the AppHost prints its dashboard login link, the helper opens it in your browser.
+
+### What happens on Stop
+
+Zed stops the project sessions, then asks the helper to terminate. The helper shuts the AppHost down gracefully (SIGTERM) before answering, and DCP removes the containers. If Zed crashes instead, the AppHost notices the helper is gone (it watches the helper's process, the same way `aspire run` works) and shuts itself down.
+
 ## Requirements
 
 - macOS on Apple Silicon (the only supported platform for now)
