@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "appHost": {
+      "type": "string",
+      "description": "Path to the AppHost .csproj or its folder, relative to the workspace. Needed only when the workspace has several AppHosts."
+    },
+    "launchProfile": {
+      "type": "string",
+      "description": "AppHost launch profile. Defaults to the first one."
+    }
+  }
+}

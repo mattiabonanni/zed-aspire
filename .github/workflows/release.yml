@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Tag matches the Cargo.toml and extension.toml versions
+        run: |
+          for file in Cargo.toml extension.toml; do
+            version=$(sed -n 's/^version = "\(.*\)"/\1/p' $file | head -1)
+            [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "tag $GITHUB_REF_NAME != v$version in $file"; exit 1; }
+          done
+      - name: Publish helper
+        # Framework-dependent AspireDebugHelper.dll, run by the extension as `dotnet AspireDebugHelper.dll`.
+        run: dotnet publish helper/AspireDebugHelper -c Release -p:UseAppHost=false -o out
+      - name: Helper must be framework-dependent (small)
+        run: |
+          size=$(stat -f%z out/AspireDebugHelper.dll)
+          [ "$size" -lt 5000000 ] || { echo "AspireDebugHelper.dll is $size bytes, expected framework-dependent"; exit 1; }
+      - name: Zip helper
+        run: cd out && zip -MM ../aspire-debug-helper-osx-arm64.zip AspireDebugHelper.dll AspireDebugHelper.runtimeconfig.json AspireDebugHelper.deps.json
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" aspire-debug-helper-osx-arm64.zip --title "$GITHUB_REF_NAME" --generate-notes

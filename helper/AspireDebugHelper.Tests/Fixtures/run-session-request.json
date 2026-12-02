@@ -1,0 +1,125 @@
+{
+  "launch_configurations": [
+    {
+      "launch_profile": "https",
+      "disable_launch_profile": false,
+      "project_path": "/repo/sample/Sample.Api/Sample.Api.csproj",
+      "build_configuration": "Debug",
+      "type": "project",
+      "mode": "Debug"
+    }
+  ],
+  "env": [
+    {
+      "name": "OTEL_DOTNET_EXPERIMENTAL_ASPNETCORE_DISABLE_URL_QUERY_REDACTION",
+      "value": "true"
+    },
+    {
+      "name": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
+      "value": "https://localhost:21226"
+    },
+    {
+      "name": "ASPIRE_CLI_STARTED",
+      "value": "1796203288"
+    },
+    {
+      "name": "OTEL_DOTNET_EXPERIMENTAL_HTTPCLIENT_DISABLE_URL_QUERY_REDACTION",
+      "value": "true"
+    },
+    {
+      "name": "ASPIRE_CLI_PID",
+      "value": "43536"
+    },
+    {
+      "name": "OTEL_RESOURCE_ATTRIBUTES",
+      "value": "service.instance.id=qsrxdjvr"
+    },
+    {
+      "name": "OTEL_BSP_SCHEDULE_DELAY",
+      "value": "1000"
+    },
+    {
+      "name": "OTEL_METRICS_EXEMPLAR_FILTER",
+      "value": "trace_based"
+    },
+    {
+      "name": "ASPNETCORE_URLS",
+      "value": "https://localhost:10246;http://localhost:10245"
+    },
+    {
+      "name": "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY",
+      "value": "in_memory"
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "value": "https://localhost:21226"
+    },
+    {
+      "name": "ConnectionStrings__cache",
+      "value": "localhost:62577,password=REDACTED,ssl=true"
+    },
+    {
+      "name": "OTEL_SERVICE_NAME",
+      "value": "api"
+    },
+    {
+      "name": "OTEL_TRACES_SAMPLER",
+      "value": "always_on"
+    },
+    {
+      "name": "LOGGING__CONSOLE__FORMATTERNAME",
+      "value": "simple"
+    },
+    {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "value": "Development"
+    },
+    {
+      "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+      "value": "true"
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+      "value": "grpc"
+    },
+    {
+      "name": "ASPNETCORE_HTTPS_PORT",
+      "value": "7130"
+    },
+    {
+      "name": "DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION",
+      "value": "true"
+    },
+    {
+      "name": "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT",
+      "value": "true"
+    },
+    {
+      "name": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
+      "value": "https://localhost:22122"
+    },
+    {
+      "name": "OTEL_BLRP_SCHEDULE_DELAY",
+      "value": "1000"
+    },
+    {
+      "name": "OTEL_METRIC_EXPORT_INTERVAL",
+      "value": "1000"
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_HEADERS",
+      "value": "x-otlp-api-key=REDACTED"
+    },
+    {
+      "name": "DOTNET_LAUNCH_PROFILE",
+      "value": "https"
+    },
+    {
+      "name": "SOME_EMPTY_INHERITED_VAR"
+    },
+    {
+      "name": "EXPLICIT_EMPTY",
+      "value": ""
+    }
+  ]
+}

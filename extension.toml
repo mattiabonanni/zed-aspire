@@ -1,0 +1,24 @@
+id = "aspire-debugger"
+name = "Aspire"
+version = "0.1.0"
+schema_version = 1
+authors = ["Mattia Bonanni"]
+description = "Debug .NET Aspire apps in Zed: one F5 runs the AppHost and debugs every project it starts."
+repository = "https://github.com/mattiabonanni/zed-aspire"
+
+[debug_adapters.Aspire]
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["Samsung", "netcoredbg", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["mattiabonanni", "zed-aspire", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "release-assets.githubusercontent.com"
+path = ["**"]

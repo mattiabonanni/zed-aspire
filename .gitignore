@@ -1,0 +1,9 @@
+target/
+bin/
+obj/
+tools/
+*.wasm
+.DS_Store
+__MACOSX/
+*.log
+.superpowers/

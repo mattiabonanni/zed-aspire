@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Helper tests
+        run: dotnet test helper/AspireDebugHelper.Tests --filter "Category!=Process"
+      - name: Extension (wasm)
+        run: |
+          rustup target add wasm32-wasip2
+          cargo build --release --target wasm32-wasip2
